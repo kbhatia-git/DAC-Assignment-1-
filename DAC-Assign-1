@@ -1,0 +1,247 @@
+Q-1)
+
+#include <iostream>
+using namespace std;
+
+// Recursive Binary Search function
+int binarySearch(int arr[], int low, int high, int target) {
+    if (low > high) {
+        return -1; // Target not found
+    }
+
+    int mid = low + (high - low) / 2;
+
+    // If target is at mid
+    if (arr[mid] == target) {
+        return mid;
+    }
+    // If target is smaller than mid, search left half
+    else if (target < arr[mid]) {
+        return binarySearch(arr, low, mid - 1, target);
+    }
+    // Else search right half
+    else {
+        return binarySearch(arr, mid + 1, high, target);
+    }
+}
+
+int main() {
+    int arr[] = {2, 5, 8, 12, 16, 23, 38, 56, 72, 91};
+    int n = sizeof(arr) / sizeof(arr[0]);
+    int target = 23;
+
+    int result = binarySearch(arr, 0, n - 1, target);
+
+    if (result != -1) {
+        cout << "Element " << target << " found at index: " << result << endl;
+    } else {
+        cout << "Element not found in the array." << endl;
+    }
+
+    return 0;
+}
+
+
+Q-2)
+
+#include <iostream>
+using namespace std;
+
+// Function to merge two halves of the array
+void merge(int arr[], int left, int mid, int right) {
+    int n1 = mid - left + 1;
+    int n2 = right - mid;
+
+    // Create temp arrays
+    int *L = new int[n1];
+    int *R = new int[n2];
+
+    // Copy data to temp arrays
+    for (int i = 0; i < n1; i++)
+        L[i] = arr[left + i];
+    for (int j = 0; j < n2; j++)
+        R[j] = arr[mid + 1 + j];
+
+    // Merge temp arrays back into arr[left..right]
+    int i = 0, j = 0, k = left;
+    while (i < n1 && j < n2) {
+        if (L[i] <= R[j])
+            arr[k++] = L[i++];
+        else
+            arr[k++] = R[j++];
+    }
+
+    // Copy remaining elements
+    while (i < n1)
+        arr[k++] = L[i++];
+    while (j < n2)
+        arr[k++] = R[j++];
+
+    // Free temp arrays
+    delete[] L;
+    delete[] R;
+}
+
+// Recursive mergeSort function
+void mergeSort(int arr[], int left, int right) {
+    if (left < right) {
+        int mid = left + (right - left) / 2;
+
+        // Sort first half
+        mergeSort(arr, left, mid);
+
+        // Sort second half
+        mergeSort(arr, mid + 1, right);
+
+        // Merge sorted halves
+        merge(arr, left, mid, right);
+    }
+}
+
+// Utility function to print array
+void printArray(int arr[], int size) {
+    for (int i = 0; i < size; i++)
+        cout << arr[i] << " ";
+    cout << endl;
+}
+
+int main() {
+    // First array
+    int arr[] = {12, 11, 13, 5, 6, 7};
+    int n1 = sizeof(arr) / sizeof(arr[0]);
+    cout << "Original arr: ";
+    printArray(arr, n1);
+
+    mergeSort(arr, 0, n1 - 1);
+
+    cout << "Sorted arr:   ";
+    printArray(arr, n1);
+
+    // Second array
+    int arr2[] = {38, 27, 43, 3, 9, 82, 10};
+    int n2 = sizeof(arr2) / sizeof(arr2[0]);
+    cout << "Original arr2: ";
+    printArray(arr2, n2);
+
+    mergeSort(arr2, 0, n2 - 1);
+
+    cout << "Sorted arr2:   ";
+    printArray(arr2, n2);
+
+    return 0;
+}
+
+
+Q-3)
+
+#include <iostream>
+using namespace std;
+
+// Function to partition the array
+int partition(int arr[], int low, int high) {
+    int pivot = arr[high];  // Choosing the last element as pivot
+    int i = low - 1;        // Index of the smaller element
+
+    for (int j = low; j <= high - 1; j++) {
+        if (arr[j] < pivot) {
+            i++;
+            swap(arr[i], arr[j]);  // Swap if element is less than pivot
+        }
+    }
+    swap(arr[i + 1], arr[high]); // Place pivot in correct position
+    return (i + 1);
+}
+
+// Quick Sort function
+void quickSort(int arr[], int low, int high) {
+    if (low < high) {
+        int pi = partition(arr, low, high); // Partition index
+
+        quickSort(arr, low, pi - 1);  // Sort left subarray
+        quickSort(arr, pi + 1, high); // Sort right subarray
+    }
+}
+
+int main() {
+    int arr[] = {4, 2, 6, 9, 2};
+    int n = sizeof(arr) / sizeof(arr[0]);
+
+    cout << "Original array: ";
+    for (int i = 0; i < n; i++)
+        cout << arr[i] << " ";
+    cout << endl;
+
+    quickSort(arr, 0, n - 1);
+
+    cout << "Sorted array:   ";
+    for (int i = 0; i < n; i++)
+        cout << arr[i] << " ";
+    cout << endl;
+
+    return 0;
+}
+
+
+Q-4)
+
+#include <iostream>
+#include <vector>
+#include <climits>
+using namespace std;
+
+// Helper to find maximum sum crossing mid
+int maxCrossingSum(vector<int> &arr, int left, int mid, int right) {
+    int sum = 0;
+    int leftMax = INT_MIN;
+
+    // Sum on the left of mid
+    for (int i = mid; i >= left; i--) {
+        sum += arr[i];
+        if (sum > leftMax)
+            leftMax = sum;
+    }
+
+    sum = 0;
+    int rightMax = INT_MIN;
+
+    // Sum on the right of mid
+    for (int i = mid + 1; i <= right; i++) {
+        sum += arr[i];
+        if (sum > rightMax)
+            rightMax = sum;
+    }
+
+    return leftMax + rightMax;
+}
+
+// Divide and conquer maximum subarray
+int maxSubarrayDC(vector<int> &arr, int left, int right) {
+    // Base case: only one element
+    if (left == right)
+        return arr[left];
+
+    int mid = left + (right - left) / 2;
+
+    // 1) max in left half
+    int leftMax = maxSubarrayDC(arr, left, mid);
+
+    // 2) max in right half
+    int rightMax = maxSubarrayDC(arr, mid + 1, right);
+
+    // 3) max crossing mid
+    int crossMax = maxCrossingSum(arr, left, mid, right);
+
+    // Return max of the three
+    return max({leftMax, rightMax, crossMax});
+}
+
+int main() {
+    vector<int> arr = {-2, -5, 6, -2, -3, 1, 5, -6};
+
+    int result = maxSubarrayDC(arr, 0, arr.size() - 1);
+
+    cout << "Maximum contiguous subarray sum is: " << result << endl;
+    return 0;
+}
+
+
